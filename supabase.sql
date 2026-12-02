@@ -1,6 +1,8 @@
 -- Rinópolis de Olho: banco de dados no Supabase.
 -- Cole tudo no "SQL Editor" do Supabase, troque o e-mail na ÚLTIMA linha pelo seu e clique em Run.
 -- Pode rodar de novo sem problema: ele não apaga marcações já feitas.
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 
 create extension if not exists pgcrypto with schema extensions;
 

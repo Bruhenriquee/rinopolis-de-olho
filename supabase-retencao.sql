@@ -2,6 +2,8 @@
 -- Prazos de guarda (LGPD gap 6) — apaga sozinho o que já passou do prazo.
 -- Rode este arquivo UMA vez no SQL Editor do Supabase.
 -- Prazos explicados em .lgpd/retention.md
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 -- ============================================================
 
 -- Limpa tudo que passou do prazo. Devolve um resumo do que apagou.

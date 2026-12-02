@@ -1,4 +1,4 @@
-"""Busca nas fontes oficiais os números que mudam durante o ano e grava no index.html.
+"""Busca nas fontes oficiais os números que mudam durante o ano e grava no dados.js.
 
     python atualizar_dados.py
 
@@ -86,13 +86,13 @@ def emendas():
 
 
 dados = {'conferido': datetime.date.today().isoformat(), 'contas': contas(), 'emendas': emendas()}
-html = PASTA / 'index.html'
+html = PASTA / 'dados.js'
 texto = html.read_text(encoding='utf-8')
 novo, n = re.subn(r'(/\* DADOS-AUTOMATICOS[^\n]*\n).*?(\n/\* FIM-DADOS-AUTOMATICOS \*/)',
                   lambda m: m.group(1) + 'const DADOS = ' + json.dumps(dados, ensure_ascii=False) + ';' + m.group(2),
                   texto, count=1, flags=re.S)
 if n != 1:
-    raise SystemExit('não achei o bloco DADOS-AUTOMATICOS no index.html')
+    raise SystemExit('não achei o bloco DADOS-AUTOMATICOS no dados.js')
 html.write_text(novo, encoding='utf-8')
 c = dados['contas']
 print(f"contas {c['ano']}, {c['periodo']}º bimestre (até {c['mesFim']}): recebido {c['recebido']:,}, gasto {c['gasto']:,}")

@@ -1,6 +1,8 @@
 -- Rinópolis de Olho: canal "Falar com a equipe" (direitos do titular, LGPD Art. 18, e contestação de placas).
 -- Substitui o e-mail de contato. O morador manda o pedido pelo site, sem dar nome nem e-mail; a equipe responde
 -- pelo painel e a resposta aparece no mesmo aparelho. Rode no SQL Editor depois dos outros. Pode rodar de novo.
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 
 create table if not exists public.pedidos (
   id bigserial primary key,

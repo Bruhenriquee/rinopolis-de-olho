@@ -1,8 +1,10 @@
-/* Rinópolis de Olho: permite instalar o site no celular.
-   Sempre busca a versão nova na internet; o que fica guardado só aparece quando está sem sinal.
-   Não guarda nada do banco de dados (outro endereço), só os arquivos do próprio site. */
-const CACHE = 'rdo-v5';
-const BASE = ['./', './ruas.js', './config.js', './icone-192.png'];
+/* Rinópolis de Olho: permite instalar o site no celular e abrir sem sinal.
+   - A página: busca a nova na internet; se a rede travar por mais de 4 s ou cair, mostra a guardada.
+   - Arquivos com ?v=... (app.js, app.css, bibliotecas...): o nome muda quando o arquivo muda, então o guardado vale pra sempre.
+   - Fontes e ícones: usa o guardado e atualiza por trás.
+   Só guarda respostas que deram certo. Não guarda nada do banco de dados (outro endereço), só os arquivos do próprio site. */
+const CACHE = 'rdo-v6';
+const BASE = ['./', './icone-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -10,14 +12,37 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+async function guardar(chave, resposta){
+  if (!resposta || !resposta.ok || resposta.type === 'opaque') return;
+  const c = await caches.open(CACHE);
+  const u = new URL(typeof chave === 'string' ? chave : chave.url);
+  /* versão nova de um arquivo: apaga as velhas do mesmo arquivo */
+  if (u.searchParams.has('v')) for (const k of await c.keys()) { const ku = new URL(k.url); if (ku.pathname === u.pathname && ku.search !== u.search) c.delete(k); }
+  await c.put(chave, resposta);
+}
+const comPrazo = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('demorou')), ms))]);
+
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(r => { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./')))
-  );
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== 'GET' || u.origin !== location.origin) return;
+
+  if (req.mode === 'navigate') {   /* a página: guardada numa chave só (sem ?fbclid=... e afins) */
+    const rede = fetch(req);
+    e.waitUntil(rede.then(r => guardar('./', r.clone())).catch(() => {}));
+    e.respondWith(comPrazo(rede, 4000).catch(() => caches.match('./').then(r => r || rede)));
+    return;
+  }
+  if (u.searchParams.has('v')) {   /* arquivo com versão no nome */
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(n => { e.waitUntil(guardar(req, n.clone())); return n; })));
+    return;
+  }
+  /* o resto (fontes, ícones, manifest): guardado na hora, atualizado por trás */
+  e.respondWith(caches.match(req, {ignoreSearch: true}).then(guardado => {
+    const rede = fetch(req).then(n => { e.waitUntil(guardar(new Request(u.origin + u.pathname), n.clone())); return n; });
+    if (guardado) { e.waitUntil(rede.catch(() => {})); return guardado; }
+    return rede;
+  }));
 });
 
 /* aviso no celular (consertaram, prefeitura respondeu): chega mesmo com o site fechado */

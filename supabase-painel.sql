@@ -1,11 +1,16 @@
 -- Rinópolis de Olho: painel completo (moderadores, histórico e bloqueio de aparelhos).
 -- Rode DEPOIS do supabase.sql. Cole tudo no SQL Editor e clique em Run. Pode rodar de novo sem problema.
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 
 -- ---------- Moderadores ----------
 -- quem já estava na lista vira "dono"; quem você adicionar pelo painel entra como "moderador"
 alter table public.admins add column if not exists papel text not null default 'moderador' check (papel in ('dono','moderador'));
 alter table public.admins add column if not exists criado timestamptz not null default now();
-update public.admins set papel = 'dono' where papel = 'moderador' and criado <= now() and not exists (select 1 from public.admins where papel = 'dono');
+-- se ainda não há dono, só o primeiro da lista (o mais antigo) vira dono
+update public.admins set papel = 'dono'
+ where email = (select email from public.admins order by criado, email limit 1)
+   and not exists (select 1 from public.admins where papel = 'dono');
 
 create or replace function public.is_dono() returns boolean
 language sql stable security definer set search_path = public as $$

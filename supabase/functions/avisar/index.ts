@@ -1,7 +1,9 @@
 // Rinópolis de Olho: manda o aviso no celular de quem acompanha uma placa.
 // O próprio banco chama esta função (supabase-avisos.sql) quando uma placa é consertada ou a prefeitura responde.
 // Não confia no pedido: relê a placa e só avisa quem ainda não recebeu aquele estado.
-// Segredos (Edge Functions → Secrets): VAPID_PUBLICA e VAPID_PRIVADA. SUPABASE_URL e a chave de serviço o Supabase já põe sozinho.
+// Segredos (Edge Functions → Secrets): VAPID_PUBLICA, VAPID_PRIVADA e AVISO_SEGREDO. SUPABASE_URL e a chave de serviço o Supabase já põe sozinho.
+// AVISO_SEGREDO é a mesma senha guardada no Vault do banco com o nome aviso_segredo: sem ela no cabeçalho
+// x-aviso-segredo, a função recusa o pedido (ela fica aberta na internet, com Verify JWT desligado).
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
@@ -11,19 +13,34 @@ const RESPOSTAS: Record<string, string> = { vimos: 'a prefeitura viu', agendado:
 
 webpush.setVapidDetails('mailto:contato@rinopolisdeolho.com.br', Deno.env.get('VAPID_PUBLICA')!, Deno.env.get('VAPID_PRIVADA')!);
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const SEGREDO = Deno.env.get('AVISO_SEGREDO') ?? '';
+
+// compara sem dar pista pelo tempo de resposta
+function igual(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  if (x.length !== y.length) return false;
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
 
 Deno.serve(async (req) => {
+  // só o próprio banco chama, com a senha
+  if (!SEGREDO || !igual(req.headers.get('x-aviso-segredo') ?? '', SEGREDO)) {
+    return new Response('não autorizado', { status: 401 });
+  }
   const { id } = await req.json().catch(() => ({}));
-  if (typeof id !== 'string') return new Response('sem placa', { status: 400 });
-  const { data: r } = await db.from('reclamacoes').select('id,tipo,rua,criado,resolvido,resposta').eq('id', id).maybeSingle();
-  if (!r) return new Response('placa não existe', { status: 404 });
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return new Response('pedido inválido', { status: 400 });
+  const { data: r, error: erroPlaca } = await db.from('reclamacoes').select('id,tipo,rua,criado,resolvido,resposta').eq('id', id).maybeSingle();
+  if (erroPlaca) { console.error(erroPlaca); return new Response('erro', { status: 500 }); }
+  if (!r) return new Response('não encontrado', { status: 404 });
   const estado = r.resolvido ? 'feito' : (r.resposta?.status ?? '');
   if (!estado) return new Response('nada a avisar');
 
   // marca antes de mandar: se a função for chamada duas vezes, ninguém recebe o aviso repetido
   const { data: lista, error } = await db.from('avisos').update({ avisado: estado })
     .eq('reclamacao', id).neq('avisado', estado).select('endpoint,p256dh,auth');
-  if (error) return new Response(error.message, { status: 500 });
+  if (error) { console.error(error); return new Response('erro', { status: 500 }); }
 
   const oque = `${TIPOS[r.tipo] ?? 'Problema'} na ${r.rua || 'cidade'}`;
   const dias = Math.max(1, Math.round((Date.parse(r.resolvido ?? '') - Date.parse(r.criado)) / 864e5));

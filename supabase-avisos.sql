@@ -1,5 +1,7 @@
 -- Rinópolis de Olho: aviso no celular quando consertarem ou a prefeitura responder uma placa que a pessoa acompanha.
 -- Rode depois dos outros arquivos .sql, no SQL Editor do Supabase. Pode rodar de novo sem problema.
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 -- O aviso sai pela função "avisar" (supabase/functions/avisar), que o próprio banco chama.
 
 create extension if not exists pg_net with schema extensions;

@@ -22,7 +22,7 @@ Isto é análise técnica, não parecer jurídico: os itens marcados ⚖ pedem c
 | 7 | Transferência internacional | 🟡 YELLOW ⚖ | Política cita Art. 33 sem dizer qual hipótese; nenhum dos serviços (Supabase, GitHub, Google, Cloudflare) tem Cláusulas-Padrão brasileiras | alta | Arts. 33–36; Res. 19/2024 |
 | 8 | ROPA (registro de operações) | 🟡 YELLOW | Não existe. O `discovery.md` já serve de base | média | Art. 37; Res. 2/2022 Art. 9º (ATPP pode usar modelo simplificado) |
 | 9 | Transparência sobre operadores | 🟡 YELLOW | Hospedagem descrita como "um serviço de hospedagem", sem nome; não cita que o Supabase também registra IP | média | Art. 9º, V |
-| 10 | Google Fonts | 🟡 YELLOW | Toda visita manda o IP ao Google só para baixar as letras | média | Art. 6º, III (necessidade); Art. 33 |
+| 10 | Google Fonts | ✅ RESOLVIDO 02/12/2026 (fontes, Leaflet e supabase-js servidos pelo próprio site) | Toda visita manda o IP ao Google só para baixar as letras | média | Art. 6º, III (necessidade); Art. 33 |
 | 11 | Avaliação ECA Digital | 🟡 YELLOW | Não há registro da avaliação. Site sem contas, sem anúncios e sem perfilamento, não direcionado a menores: risco baixo, mas a conclusão precisa estar escrita | média | Lei 15.211/2025 (vigente desde 17/03/2026) |
 | 12 | Avaliação de alto risco (RIPD) | 🟡 YELLOW | Não há registro. Pela Res. 2/2022 Art. 4º não parece alto risco (cidade de ~9 mil habitantes, sem dados sensíveis, sem decisão automatizada), mas a conclusão precisa estar escrita | média | Art. 38; Res. 2/2022 Art. 4º |
 | 13 | Segurança técnica | 🟢 GREEN | RLS em todas as tabelas, escrita só por funções validadas, limite por hora, bloqueio, HTTPS, Security Advisor sem erros | — | Art. 46 |

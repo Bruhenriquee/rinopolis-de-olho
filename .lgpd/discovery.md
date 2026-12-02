@@ -22,7 +22,7 @@
 | 6 | Bloqueio de aparelho | hash do aparelho, motivo | morador | `bloqueios` | não |
 | 7 | Agentes públicos | nome, partido, votos dos eleitos; plano de governo | prefeita, vice, vereadores | fixo no `index.html` (fonte TSE) | sim |
 | 8 | Armazenamento local | código do aparelho (`rdo-segredo`), marcações, preferências (18 chaves `rdo-*`) | morador | `localStorage` do navegador | não |
-| 9 | Acesso ao site | endereço IP | visitante | logs da hospedagem, Supabase, Google Fonts, cdnjs, jsDelivr | não |
+| 9 | Acesso ao site | endereço IP | visitante | logs da hospedagem, Supabase (Google Fonts, cdnjs e jsDelivr saíram em 02/12/2026) | não |
 | 10 | Localização "Estou aqui" | posição do aparelho, só ao tocar, usada para posicionar a marcação | morador | navegador → vira lat/lon da placa | sim (como local do problema) |
 
 Sem cookies de rastreamento, sem publicidade, sem analytics (conferido no código).

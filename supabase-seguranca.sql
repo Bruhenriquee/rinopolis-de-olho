@@ -1,11 +1,10 @@
 -- Rinópolis de Olho: tira do alcance do público as funções internas do banco (alertas do Security Advisor).
--- Rode por último, no SQL Editor. Pode rodar de novo sem problema. O site continua igual.
+-- Rode no SQL Editor, antes do supabase-correcoes.sql (que é sempre o último). Pode rodar de novo sem problema. O site continua igual.
 -- As funções que os moradores usam (marcar, confirmar, denunciar, pedir aviso...) continuam abertas de propósito:
 -- é por elas que o site funciona sem cadastro, e cada uma confere o pedido antes de gravar.
 
--- pg_net (usado pelos avisos) vai para o lugar certo das extensões
-drop extension if exists pg_net;
-create extension pg_net with schema extensions;
+-- (antes aqui o pg_net era apagado e criado de novo; isso podia parar o arquivo antes das linhas abaixo.
+-- O pg_net já é criado no lugar certo pelo supabase-avisos.sql.)
 alter function public.estado_aviso(public.reclamacoes) set search_path = public;
 
 -- funções internas: só o próprio banco chama (histórico, gatilhos, bloqueio)

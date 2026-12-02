@@ -1,5 +1,7 @@
 -- Rinópolis de Olho: a frase que o morador escreve só aparece depois que a equipe aprova (como as fotos).
 -- Rode DEPOIS do supabase.sql e do supabase-painel.sql. Cole tudo no SQL Editor e clique em Run. Pode rodar de novo sem problema.
+-- ATENÇÃO: rodar este arquivo de novo volta as funções para a versão antiga (e pode dar erro de nome repetido).
+-- Depois dele, rode SEMPRE o supabase-correcoes.sql.
 
 -- ---------- Frases esperando conferência: só a equipe vê ----------
 create table if not exists public.textos_pendentes (

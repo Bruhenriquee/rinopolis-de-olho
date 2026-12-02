@@ -36,5 +36,5 @@
 Críticos e altos de código resolvidos (1, 2, 4, 5, 6). Abertos: 3 e 7 (pedem advogado) e os médios. Ver `.lgpd/gaps.md`.
 
 ## Próximo passo
-Google Fonts no próprio site (gap 10). Com advogado: gaps 3 (quem aparece como responsável) e 7 (transferência internacional).
+Gap 10 resolvido em 02/12/2026: fontes, Leaflet e supabase-js agora vêm do próprio site (saíram Google Fonts, cdnjs e jsDelivr). Com advogado: gaps 3 (quem aparece como responsável) e 7 (transferência internacional).
 Pendência do gap 6: rodar `supabase-retencao.sql` no SQL Editor do Supabase (habilitar pg_cron antes).
